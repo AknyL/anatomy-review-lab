@@ -9,7 +9,7 @@
 **公开网址：https://aknyl.github.io/anatomy-review-lab/**
 
 - 任何人无需安装、注册或登录，手机、平板、电脑的现代浏览器直接打开即可使用；网站通过 HTTPS 提供，公网托管在 GitHub Pages（公开仓库：https://github.com/AknyL/anatomy-review-lab ）。
-- **首次进入**需联网加载约 33 MB 男性模型分块；首次切到女性时再按需加载约 35 MB 女性模型分块。模型只需从网页服务器下载，不再依赖运行者本机服务；后续访问利用浏览器缓存。
+- **首次进入**需联网加载约 33 MB 男性模型分块；首次切到女性时再按需加载约 35 MB 女性模型分块。模型从公网网页/CDN 下载，不再依赖运行者本机服务；后续访问利用浏览器缓存。官方站点页面由 GitHub Pages 提供，较大的模型分块由 jsDelivr CDN 从同一公开仓库分发（实测本环境 GitHub Pages 直接传大文件约 22 KB/s，jsDelivr 约 0.4～0.7 MB/s，3 个分块并发加载后桌面首次打开约 17 秒）。
 - 这是**纯静态网站**：没有自建后端、账号、数据库或上传接口；复习进度只保存在每位访问者自己的浏览器 `localStorage`，不同设备/浏览器之间不会同步，也不会汇总到站长或其他人。
 - 手机/平板可把网站添加到主屏幕（已提供 Web App Manifest、192/512 图标、iOS 触控图标与主题色），以独立窗口样式打开。当前未注册 Service Worker，不宣称整站可离线使用。
 - 如在中国大陆网络访问 GitHub Pages 较慢或不可用，可在可访问的网络环境使用，或按下方“从源码构建 / 部署”将完全相同的静态产物发布到自有服务器/国内云托管。
@@ -148,7 +148,7 @@ node serve.mjs --no-open
 
 ### 1f. 公网发布、平板与手机端适配（v1.5 新增）
 
-- **公网 HTTPS**：已发布至 GitHub Pages，网址 https://aknyl.github.io/anatomy-review-lab/ ，公开仓库 https://github.com/AknyL/anatomy-review-lab 。构建使用相对 base（`./`），模型清单中的分块路径会在运行时拼接站点 base；因此可部署在 `用户名.github.io/仓库名/` 子路径，也可直接放在任意 HTTPS 静态服务器根目录。
+- **公网 HTTPS**：已发布至 GitHub Pages，网址 https://aknyl.github.io/anatomy-review-lab/ ，公开仓库 https://github.com/AknyL/anatomy-review-lab 。构建使用相对 base（`./`），`src/modelSource.ts` 统一解析模型地址：本地、自建服务器和其他静态托管的页面/模型均从本站相对路径读取；官方 `aknyl.github.io/anatomy-review-lab/` 页面使用 jsDelivr 从同一公开 GitHub 仓库读取 `models/` 大文件，避开 GitHub Pages 对大型二进制的低速传输。也可通过 `VITE_MODEL_BASE` 在构建时指定自有 CDN。页面与脚本没有第三方追踪或广告依赖。
 - **三档响应式布局**：
   - **桌面（宽 > 1180px）**：左侧常驻图层面板、中间三维舞台、右侧详情/解析卡；顶部品牌、六个学习/人体按钮、搜索/进度/关于按钮同排。
   - **平板与较窄窗口（768～1180px）**：左侧面板改为触摸抽屉（菜单按钮打开）；顶部模式切换居中放第二行，搜索、进度、关于三个工具图标保留在右上；详情/测验/网课解析卡：竖屏为右下宽卡（宽 440px、最大高度约 62dvh，保留模型在上方），横屏为右侧全高解析栏（宽 440px，左侧保留模型区域）。场景相机同步使用紧凑布局断点并按实际卡片位置取景，避免模型被导航或详情遮挡。
@@ -158,6 +158,11 @@ node serve.mjs --no-open
 - **隐私与公共使用**：纯静态站点没有账号、服务器端存储、访问统计脚本或上传功能；所有进度、答题记录只落浏览器本地。所有人访问的是同一个网址，但各自的复习进度彼此独立；若在同一台设备清除站点数据/换浏览器，原记录不可恢复。
 
 <img src="docs/screenshots/28-tablet-portrait.png" width="380" alt="平板竖屏首页"> <img src="docs/screenshots/29-tablet-landscape-detail.png" width="520" alt="平板横屏骨学详情">
+
+公网 HTTPS 实测（非仅本机预览）：
+
+![公网桌面首页](docs/screenshots/33-public-desktop.png)
+<img src="docs/screenshots/34-public-tablet.png" width="300" alt="公网平板首页"> <img src="docs/screenshots/35-public-phone-detail.png" width="170" alt="公网手机骨学详情">
 
 ### 2. 识图自测（看 3D 模型选结构）
 
@@ -228,6 +233,7 @@ AnatomyReviewLab-v1.5/
 - `src/data/identify.ts`：108 个识图结构种子；`src/data/theory.ts`：61 道理论题。
 - `src/data/course-meta.json`：B 站公开课程元数据快照（59 讲标题、时长、cid，2026-12-21 获取）；`src/data/course.ts`、`course-2.ts`、`course-3.ts`：59 讲原创解析、模型联动配置和相关部位关键词匹配。
 - `src/data/bones.ts` 与 `bones-data-axial.ts`、`bones-data-upper.ts`、`bones-data-lower.ts`：54 类骨型卡、解剖关键词/左右/序号解析与“下一块骨”顺序；`src/progress.ts`：本地复习进度结构、旧数据清理、日期统计。
+- `src/modelSource.ts`：本地/自包含托管相对模型地址、官方 Pages 的 CDN 模型地址与可选 `VITE_MODEL_BASE` 解析。
 - `scripts/build-zh-all.mjs` 与 `scripts/sources/`：全量中文名称的生成、校订规则与来源记录（`npm run build:zh`）。
 - `src/quiz.ts`：抽题、干扰项与选项随机化逻辑。
 
@@ -262,6 +268,7 @@ npm run test:e2e            # 需本机 Chrome；真实浏览器端到端测试
   - **骨学相关部位（v1.4 新增）**：桌面验证右肱骨卡（7组骨性标志、3组附着、4条临床提示，含外科颈/腋神经、桡神经沟/垂腕等）、右股骨（股骨颈/颈干角/大小转子/腘动脉/缺血坏死）、右侧与左侧第5肋共享典型肋骨型、右手舟骨（舟骨结节/腰部/鼻烟窝/缺血坏死）、右跟骨（跟骨结节/载距突/Böhler角/跟腱）、额骨（眶上孔/额窦/颅前窝）；非骨结构不显示骨学卡；移动端390×844验证骨学卡、掌握按钮与详情不溢出。
   - **复习进度（v1.4 新增）**：初始侧栏0/54骨型与0/59讲；选中结构自动记录去重浏览次数和骨型查看数；骨型掌握标记更新侧栏与localStorage；左右同骨型只计1类；总览四摘要、14章节进度、骨学已掌握清单、今日/近7天活动；从总览“学习下一块”隔离额骨；从总览进入第1讲并标记完成第1、2讲；统计聚合3/54骨型、2/59讲、去重量；刷新后保留；清空二次确认取消保留、确认后仅进度归零且localStorage同步；移动端进度总览与抽屉入口验证。
   - **平板与 PWA（v1.5 新增）**：820×1180 竖屏使用触控抽屉、顶部三组导航互不重叠、控制坞居中且不压住来源说明、右侧宽详情卡完整在视口内并保留模型区、抽屉正常打开且含进度入口；1024×768 横屏详情固定右侧全高、左侧模型完整显示；PWA 清单 HTTP 200、名称/独立窗口/相对 start_url/3个图标/iOS触控图标/主题色与 viewport 安全区校验。
+- **公网实测（2026-12-22）**：真实访问 `https://aknyl.github.io/anatomy-review-lab/`，桌面 1440×900 首次男性模型约 16.6 秒、切入女性约 15.0 秒，15/18 个系统正常，骨骼搜索、骨学卡、掌握进度与 localStorage 正常；平板 820×1180 约 23.8 秒（15 系统、骨学详情、抽屉正常）；手机 390×844 约 12.3 秒（15 系统、右股骨骨学卡正常）。公网测试统计 CDN 模型与页面资源请求均无 HTTP ≥400、无页面错误、无横向溢出；耗时为当时网络下测得，实际速度随网络环境变化。
 - 验证记录：`D:\work\anatomy-demo\shots\e2e-log.txt`；截图：`D:\work\anatomy-demo\shots\e2e\`。
 
 **未验证项（如实说明）**：未在实体手机/平板上测试真实多点触控与性能；未做 Safari/Firefox 实机测试；未做多人并发/公网部署安全测试；题库为个人复习整理，未经过医学教育专家外审。
