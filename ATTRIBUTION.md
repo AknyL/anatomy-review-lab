@@ -1,6 +1,13 @@
 # Anatomy data attribution / 解剖数据署名
 
-本应用（解剖复习室 v1.2）包含两套开放许可的人体参考模型。以下署名与许可说明随发布包保留。
+本应用（解剖复习室 v1.6）包含两套开放许可的人体参考模型。以下署名与许可说明随源码、发布包与公开网站保留。
+
+## 0. 开源许可证的适用范围（v1.6 开源发布补充）
+
+- **项目原创部分**：本仓库中的原创源代码、测试、构建脚本、中文界面、原创题库与讲解、骨学卡、骨面锚点、README 与原创截图，以仓库根目录 [LICENSE](LICENSE) 的 **MIT License** 发布，版权归 AknyL（2026）。上游渲染核心另保留其原始 MIT 许可全文于 [LICENSE-upstream-human-atlas.txt](LICENSE-upstream-human-atlas.txt)。
+- **第三方模型素材不因项目采用 MIT 而变更许可**：`public/models/atlas.json`、`atlas-female.json` 及男女分块中的 BodyParts3D、HuBMAP HRA 等原始数据仍按各自的 **CC Attribution 4.0 International** 或原发布条款提供，需保留下方署名。依赖包（React、Three.js、Vite、lucide-react、opencc-js、Playwright 等）遵循各自 npm 包中的许可。
+- **参考词表边界**：`scripts/sources/part-labels-jxy-anatomy.json` 来源于未声明单独许可证的仓库，未包含在本项目公开源码仓库中；公开源码已带可直接运行的生成后名称表 `src/data/zh-all.json`、`src/data/zh-female-all.json`。若需复制、修改、再分发或商业使用相关词表，以及使用任何解剖数据，请自行核对原始发布方的最新条款；本说明不构成法律意见，也不代表上游对本项目的背书。
+- **不包含的第三方媒体**：霍琨老师《系统解剖学》网课的音频、视频、字幕、讲义原文不在本仓库中；`src/data/course-meta.json` 仅为公开目录事实，`src/data/course*.ts` 的解析为项目独立撰写。jixiangying、Human-Atlas_zh、ashemag 等项目名称仅用于事实署名与来源说明。
 
 ## 1. 成年男性参考模型 — BodyParts3D 4.0
 
@@ -34,7 +41,7 @@ The packaged male files (`public/models/atlas.json`, `body-0…14.bin.gz`) were 
 ## 3. 中文名称与软件参考
 
 - 人工精选 308 条高频中文解剖名词（`src/data/translations.ts`）为本项目整理，以人卫版《系统解剖学》常用术语为准。
-- 其余名称参考 [newStar2099/Human-Atlas_zh](https://github.com/newStar2099/Human-Atlas_zh)（MIT；其中文标签部分来自 Wikidata，CC0）及 [jixiangying/anatomy](https://github.com/jixiangying/anatomy)（AI 辅助部件名，原仓库未声明单独许可证，仅作参考并致谢），由本项目统一转简体与校订；女性特有结构按 HRA 英文名称人工翻译。详见 `scripts/sources/README.md`。
+- 其余名称参考 [newStar2099/Human-Atlas_zh](https://github.com/newStar2099/Human-Atlas_zh)（MIT；其中文标签部分来自 Wikidata，CC0）及 [jixiangying/anatomy](https://github.com/jixiangying/anatomy)（AI 辅助部件名，原仓库未声明单独许可证，仅作参考并致谢；原始提取参考表未随公开源码分发），由本项目统一转简体与校订；女性特有结构按 HRA 英文名称人工翻译。详见 `scripts/sources/README.md`。
 - 渲染/模型打包核心参考 ashemag/human-atlas（MIT），原许可全文见 `LICENSE-upstream-human-atlas.txt`。
 
 ## 4. 使用边界
