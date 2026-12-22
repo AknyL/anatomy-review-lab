@@ -1,0 +1,27 @@
+# 依赖与构建产物（可由 npm ci && npm run build 重新生成；gh-pages 分支保存已发布产物）
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 本机测试日志与过程截图（README 使用的精选截图在 docs/screenshots/）
+shots/
+*.log
+
+# 本地脚本中间文件
+scripts/.bones-runtime.mjs
+scripts/.bone-guide-runtime.mjs
+scripts/.zh-unresolved.txt
+scripts/.zh-unresolved-female.txt
+.git-push-*.log
+
+# 原参考仓库未声明许可证，公开源码不包含此文件；如有合法本地副本可手动用于重新生成名词表
+scripts/sources/part-labels-jxy-anatomy.json
+
+# 本地环境与编辑器
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

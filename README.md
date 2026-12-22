@@ -1,14 +1,38 @@
 # 解剖复习室 · 系统解剖学 3D 学习软件
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-3da9a0.svg)](LICENSE)
+[![Live site](https://img.shields.io/badge/在线体验-aknyl.github.io-72d6c9.svg)](https://aknyl.github.io/anatomy-review-lab/)
+[![Version](https://img.shields.io/badge/version-v1.6.0-e9b777.svg)](https://github.com/AknyL/anatomy-review-lab/releases)
+
 一个受「一苏之沫」抖音视频里“人体解剖互动展示”启发的**原创本地学习工具**：不是视频生成，而是真正可以拖动、旋转、拆解、点选和自测的三维系统解剖学复习软件。
 
 界面为深色医学实验室风格，包含**成年男性**与**成年女性**两套可随时切换的三维参考人体：男性为 **BodyParts3D 4.0**（2,234 个网格），女性为 **HuBMAP 人体参考图谱 Female v1.10**（1,220 个网格）。在 MIT 许可的开源 human-atlas 渲染核心基础上，本项目重做了深色界面、全量中文名称、重点结构讲解、系统归类修正，并加入两套自测题库与错题本。v1.3 接入 **霍琨老师《系统解剖学》59 讲网课配套解析**；v1.4 新增**分骨型的骨学相关部位详解**与**本地持久化复习进度总览**；v1.5 发布为**公网 HTTPS 静态网站**并完善**手机 / 平板横竖屏响应式布局、主屏幕安装元数据与子路径部署支持**；v1.6 新增**三维骨面编号指引**，把骨性标志直接标到骨头表面，并与右侧文字双向联动。
 
+## 开源仓库与快速开始
+
+**本项目已在 GitHub 开源：[AknyL/anatomy-review-lab](https://github.com/AknyL/anatomy-review-lab)**。欢迎 Issue、Pull Request、术语校对、测试与教学改进。
+
+- **许可证**：本项目原创源代码、测试、中文导读与文档以 [MIT License](LICENSE) 发布，可自由使用、修改、分发（包括商用），请保留版权与许可声明。第三方解剖网格素材仍遵循各自开放许可（主要是 CC BY 4.0），完整署名与边界见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+- **分支说明**：`main` 是完整可读源码、测试与源资产；`gh-pages` 只保存 `npm run build` 生成并托管到 GitHub Pages 的静态网站产物。两者分离，所以克隆源码后不会同时下载一份重复的已构建模型副本。
+- **运行环境**：Node.js 22+（实测 v26.13.1）与 npm；端到端测试另需本机 Google Chrome。首次 `npm ci` 需联网安装依赖，之后应用运行不依赖任何后端服务或外部接口。
+
+```bash
+git clone https://github.com/AknyL/anatomy-review-lab.git
+cd anatomy-review-lab
+npm ci
+npm run dev                  # 开发模式：http://127.0.0.1:4316/
+# 或者构建并以生产模式运行在本机：
+npm run build
+npm run start -- --no-open   # http://127.0.0.1:4316/
+```
+
+校验与贡献指南：`npm run check`（TypeScript）、`npm run validate:data`（24,246 项数据断言）、`npm run test:e2e`（382 项真实 Chrome 断言；需先启动生产服务，默认访问 `http://127.0.0.1:4316/`，支持 `APP_URL` 与 `CHROME_PATH`）。功能、数据来源、第三方许可与医学边界见下文及 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ## 在线访问（推荐分享）
 
-**公开网址：https://aknyl.github.io/anatomy-review-lab/**
+**公开网址：https://aknyl.github.io/anatomy-review-lab/**（由 `gh-pages` 分支自动托管）
 
-- 任何人无需安装、注册或登录，手机、平板、电脑的现代浏览器直接打开即可使用；网站通过 HTTPS 提供，公网托管在 GitHub Pages（公开仓库：https://github.com/AknyL/anatomy-review-lab ）。
+- 任何人无需安装、注册或登录，手机、平板、电脑的现代浏览器直接打开即可使用；网站通过 HTTPS 提供，公网托管在 GitHub Pages（[源码仓库](https://github.com/AknyL/anatomy-review-lab)）。
 - **首次进入**需联网加载约 33 MB 男性模型分块；首次切到女性时再按需加载约 35 MB 女性模型分块。模型从公网网页/CDN 下载，不再依赖运行者本机服务；后续访问利用浏览器缓存。官方站点页面由 GitHub Pages 提供，较大的模型分块由 jsDelivr CDN 从同一公开仓库分发（实测本环境 GitHub Pages 直接传大文件约 22 KB/s，jsDelivr 约 0.4～0.7 MB/s，3 个分块并发加载后桌面首次打开约 17 秒）。
 - 这是**纯静态网站**：没有自建后端、账号、数据库或上传接口；复习进度只保存在每位访问者自己的浏览器 `localStorage`，不同设备/浏览器之间不会同步，也不会汇总到站长或其他人。
 - 手机/平板可把网站添加到主屏幕（已提供 Web App Manifest、192/512 图标、iOS 触控图标与主题色），以独立窗口样式打开。当前未注册 Service Worker，不宣称整站可离线使用。
@@ -18,7 +42,7 @@
 
 ## 本地离线备份（可选）
 
-1. 公网用户直接打开上方网址即可；如需离线使用或分享离线包，可解压 `AnatomyReviewLab-v1.6.zip`（本机已解压在 `D:\work\AnatomyReviewLab-v1.6\`）。v1.6 为**骨面编号指引版**，在 v1.5 公网发布、移动/平板适配和全部功能基础上新增交互式骨面标注。
+1. 公网用户直接打开上方网址即可；如需离线使用或分享离线包，可解压 `AnatomyReviewLab-v1.6.zip` 到任意英文/中文路径（例如 `AnatomyReviewLab-v1.6\`）。v1.6 为**骨面编号指引版**，在 v1.5 公网发布、移动/平板适配和全部功能基础上新增骨面编号标注。
 2. 双击 **`启动解剖复习室.bat`**。
 3. 浏览器会自动打开 `http://127.0.0.1:4316/`。首次打开加载男性模型约 33 MB；首次切到女性时再按需加载女性模型约 35 MB，均从本机读取，通常数秒完成。
 4. 关闭黑色命令行窗口即可停止服务。
@@ -28,7 +52,7 @@
 手动启动（可选）：
 
 ```powershell
-cd D:\work\AnatomyReviewLab-v1.6
+cd AnatomyReviewLab-v1.6
 node serve.mjs --no-open
 # 如果没有自动打开浏览器，手动访问 http://127.0.0.1:4316/
 ```
@@ -148,7 +172,7 @@ node serve.mjs --no-open
 
 ### 1f. 公网发布、平板与手机端适配（v1.5 新增）
 
-- **公网 HTTPS**：已发布至 GitHub Pages，网址 https://aknyl.github.io/anatomy-review-lab/ ，公开仓库 https://github.com/AknyL/anatomy-review-lab 。构建使用相对 base（`./`），`src/modelSource.ts` 统一解析模型地址：本地、自建服务器和其他静态托管的页面/模型均从本站相对路径读取；官方 `aknyl.github.io/anatomy-review-lab/` 页面使用 jsDelivr 从同一公开 GitHub 仓库读取 `models/` 大文件，避开 GitHub Pages 对大型二进制的低速传输。也可通过 `VITE_MODEL_BASE` 在构建时指定自有 CDN。页面与脚本没有第三方追踪或广告依赖。
+- **公网 HTTPS**：已发布至 GitHub Pages，网址 https://aknyl.github.io/anatomy-review-lab/ ，公开仓库 https://github.com/AknyL/anatomy-review-lab 。`main` 保存源码、`gh-pages` 保存构建产物并由 GitHub Pages 托管。构建使用相对 base（`./`），`src/modelSource.ts` 统一解析模型地址：本地、自建服务器和其他静态托管的页面/模型均从本站相对路径读取；官方 `aknyl.github.io/anatomy-review-lab/` 页面使用 jsDelivr 从同一公开仓库的 `gh-pages` 发布分支读取 `models/` 大文件，避开 GitHub Pages 对大型二进制的低速传输。也可通过 `VITE_MODEL_BASE` 在构建时指定自有 CDN。页面与脚本没有第三方追踪或广告依赖。
 - **三档响应式布局**：
   - **桌面（宽 > 1180px）**：左侧常驻图层面板、中间三维舞台、右侧详情/解析卡；顶部品牌、六个学习/人体按钮、搜索/进度/关于按钮同排。
   - **平板与较窄窗口（768～1180px）**：左侧面板改为触摸抽屉（菜单按钮打开）；顶部模式切换居中放第二行，搜索、进度、关于三个工具图标保留在右上；详情/测验/网课解析卡：竖屏为右下宽卡（宽 440px、最大高度约 62dvh，保留模型在上方），横屏为右侧全高解析栏（宽 440px，左侧保留模型区域）。场景相机同步使用紧凑布局断点并按实际卡片位置取景，避免模型被导航或详情遮挡。
@@ -242,7 +266,7 @@ AnatomyReviewLab-v1.6/
 └─ LICENSE-upstream-human-atlas.txt  # 上游渲染核心 MIT 许可
 ```
 
-源代码在本机 `D:\work\anatomy-demo\`，核心文件：
+完整源代码在 GitHub [`main` 分支](https://github.com/AknyL/anatomy-review-lab/tree/main)，核心文件：
 
 - `src/App.tsx`：界面、学习流程、自测与错题本；`src/styles.css`：深色视觉与响应式样式。
 - `src/scene.tsx`：Three.js 场景（基于上游 human-atlas 改写）；`src/anatomy.ts`：系统归类修正、中文讲解。
@@ -260,16 +284,18 @@ AnatomyReviewLab-v1.6/
 ### 从源码构建 / 修改
 
 ```powershell
-cd D:\work\anatomy-demo
-npm install                 # 首次
+cd anatomy-review-lab
+npm ci                      # 按 package-lock.json 安装
 npm run dev                 # 开发服务器 http://127.0.0.1:4316/
 npm run build               # 类型检查 + 生产构建到 dist/
-npm run build:zh            # 需要修改译名时：重新生成全量中文名称表（应输出未解决 0 条）
 npm run validate:data       # 校验模型分块、全量中文名称、题池、答案与编码
-npm run test:e2e            # 需本机 Chrome；真实浏览器端到端测试
+npm run start -- --no-open  # 生产模式预览 http://127.0.0.1:4316/（另一个终端运行测试）
+npm run test:e2e            # 需本机 Chrome；默认连接已启动的 127.0.0.1:4316，支持 APP_URL/CHROME_PATH
 ```
 
-公网部署只需把 `npm run build` 生成的整个 `dist/` 目录原样上传到 HTTPS 静态托管（GitHub Pages / Cloudflare Pages / Netlify / 对象存储＋CDN / Nginx 均可）；`dist/` 已包含首页、脚本、样式、PWA 清单/图标及男女全部分块，不含任何密钥或后端依赖。当前线上版本托管于 GitHub Pages 仓库 `AknyL/anatomy-review-lab` 的 `main` 根目录。
+`npm run build:zh` 是历史译名表重建工具：公开仓库不包含原参考仓库未声明许可证的 `part-labels-jxy-anatomy.json`，但已提交可直接构建/运行的全量中文名称表。直接运行未提供该可选文件的 `build:zh` 会报告未解决条目并以非零状态退出，不会覆盖已提交词表；如需重现全部历史参考覆盖，请自行取得有合法许可的本地副本，或改在 `src/data/translations.ts` / `scripts/build-zh-all.mjs` 中补充原创译名。详细来源见 `scripts/sources/README.md`。
+
+公网部署只需把 `npm run build` 生成的整个 `dist/` 目录原样上传到 HTTPS 静态托管（GitHub Pages / Cloudflare Pages / Netlify / 对象存储＋CDN / Nginx 均可）；`dist/` 已包含首页、脚本、样式、PWA 清单/图标及男女全部分块，不含任何密钥或后端依赖。当前线上版本托管于 GitHub Pages 的 `gh-pages` 分支根目录；官方站点的大模型文件经 jsDelivr 读取 `gh-pages`，本地/自建部署默认使用站点自身 `models/`，无需 CDN。
 
 ## 验证状态
 
@@ -290,7 +316,7 @@ npm run test:e2e            # 需本机 Chrome；真实浏览器端到端测试
   - **平板与 PWA（v1.5 新增）**：820×1180 竖屏使用触控抽屉、顶部三组导航互不重叠、控制坞居中且不压住来源说明、右侧宽详情卡完整在视口内并保留模型区、抽屉正常打开且含进度入口；1024×768 横屏详情固定右侧全高、左侧模型完整显示；PWA 清单 HTTP 200、名称/独立窗口/相对 start_url/3个图标/iOS触控图标/主题色与 viewport 安全区校验。
   - **骨面编号指引（v1.6 新增）**：左胫骨5个骨面点（1号髁间隆起、2号胫骨粗隆、3号前缘、4号骨间缘、5号内踝）与右侧编号徽章一致；默认背向的4号点隐藏，真实鼠标拖动旋转后出现；点击2号圆点气泡解析、右侧自动高亮胫骨粗隆；点击右侧内踝条目反向高亮5号点；指引开关隐藏/恢复；右肱骨7个点且4号映射桡神经沟；心脏不显示骨面点；手机端右股骨6点碰撞避让最小中心间距34.1px、带真实锚点引线、点选2号点气泡完整在视口内且无横向溢出。
 - **公网实测（2026-12-22）**：真实访问 `https://aknyl.github.io/anatomy-review-lab/`，桌面 1440×900 首次男性模型约 16.6 秒、切入女性约 15.0 秒，15/18 个系统正常，骨骼搜索、骨学卡、掌握进度与 localStorage 正常；平板 820×1180 约 23.8 秒（15 系统、骨学详情、抽屉正常）；手机 390×844 约 12.3 秒（15 系统、右股骨骨学卡正常）。公网测试统计 CDN 模型与页面资源请求均无 HTTP ≥400、无页面错误、无横向溢出；耗时为当时网络下测得，实际速度随网络环境变化。
-- 验证记录：`D:\work\anatomy-demo\shots\e2e-log.txt`；截图：`D:\work\anatomy-demo\shots\e2e\`。
+- 验证记录：本机全量端到端测试通过 382 项断言，公网与发布包另行实测；测试过程文件写入不会提交的 `shots/`，README 精选截图保存在 `docs/screenshots/`（43 张）。
 
 **未验证项（如实说明）**：未在实体手机/平板上测试真实多点触控与性能；未做 Safari/Firefox 实机测试；未做多人并发/公网部署安全测试；题库为个人复习整理，未经过医学教育专家外审。
 
@@ -321,7 +347,7 @@ npm run test:e2e            # 需本机 Chrome；真实浏览器端到端测试
 - **全量中文名称**（v1.1 新增）：
   - 本项目人工精选词表 308 条（`src/data/translations.ts`，以人卫版常用术语为准）；
   - [newStar2099/Human-Atlas_zh](https://github.com/newStar2099/Human-Atlas_zh)（MIT）的 `terms-zh.json` 与构词词干；其中文标签部分来源于 Wikidata（CC0）。本项目将其统一转为简体，并修正直译语序、叠字、英文注释残留等问题；
-  - [jixiangying/anatomy](https://github.com/jixiangying/anatomy) 的 `anatomy_data_simple_refined.json`：BodyParts3D 2,234 个部件的 AI 辅助中文标签，提取 1,557 个唯一英文名参考表用于实际可点选部件名；该仓库未声明单独许可证，特此致谢，再分发时请自行评估；
+  - [jixiangying/anatomy](https://github.com/jixiangying/anatomy) 的 `anatomy_data_simple_refined.json`：BodyParts3D 2,234 个部件的 AI 辅助中文标签，历史构表时提取为 1,557 个唯一英文名参考表用于实际可点选部件名；该仓库未声明单独许可证，特此致谢。其原始提取参考表未随本项目公开源码分发，已提交的最终名称表属于本项目整理后的简短术语映射；如再分发或商用相关数据请自行评估适用法律与上游声明。
   - 繁体转简体使用 [opencc-js](https://www.npmjs.com/package/opencc-js)（仅构建期）。
   - 女性特有结构中文名（v1.2）：以英文原名为准逐条校订/翻译，包括生殖系统、妊娠参考、乳腺、体表、脑分区以及来源标注，并保留女性模型的左右侧标记；构建脚本同时生成 `src/data/zh-female-all.json`。
   - 详细来源、规则与重建方式见 `scripts/sources/README.md`；生成结果男性 3,432 / 3,432 条、女性 1,434 / 1,434 个唯一名称，全部无英文残留。

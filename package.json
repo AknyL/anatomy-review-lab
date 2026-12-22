@@ -1,0 +1,43 @@
+{
+  "name": "anatomy-review-lab",
+  "version": "1.6.0",
+  "private": true,
+  "description": "系统解剖学 3D 复习室：可交互三维解剖图谱 + 识图自测 + 理论自测",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4316",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4316",
+    "start": "node serve.mjs",
+    "check": "tsc --noEmit",
+    "build:zh": "node scripts/build-zh-all.mjs",
+    "validate:data": "node scripts/validate-data.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "0.159.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "0.159.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "opencc-js": "^1.4.2",
+    "playwright-core": "^1.49.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AknyL/anatomy-review-lab.git"
+  },
+  "homepage": "https://aknyl.github.io/anatomy-review-lab/",
+  "bugs": {
+    "url": "https://github.com/AknyL/anatomy-review-lab/issues"
+  }
+}
