@@ -1,0 +1,19 @@
+{
+  "name": "解剖复习室 · 3D 系统解剖学",
+  "short_name": "解剖复习室",
+  "description": "可旋转、缩放、点选和拆解的男女双人体三维解剖图谱，配套骨学详解、霍琨网课原创知识点解析、识图与理论自测。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060a0c",
+  "theme_color": "#0b2322",
+  "categories": ["medical", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
