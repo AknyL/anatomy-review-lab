@@ -8,6 +8,7 @@
 - **第三方模型素材不因项目采用 MIT 而变更许可**：`public/models/atlas.json`、`atlas-female.json` 及男女分块中的 BodyParts3D、HuBMAP HRA 等原始数据仍按各自的 **CC Attribution 4.0 International** 或原发布条款提供，需保留下方署名。依赖包（React、Three.js、Vite、lucide-react、opencc-js、Playwright 等）遵循各自 npm 包中的许可。
 - **参考词表边界**：`scripts/sources/part-labels-jxy-anatomy.json` 来源于未声明单独许可证的仓库，未包含在本项目公开源码仓库中；公开源码已带可直接运行的生成后名称表 `src/data/zh-all.json`、`src/data/zh-female-all.json`。若需复制、修改、再分发或商业使用相关词表，以及使用任何解剖数据，请自行核对原始发布方的最新条款；本说明不构成法律意见，也不代表上游对本项目的背书。
 - **不包含的第三方媒体**：霍琨老师《系统解剖学》网课的音频、视频、字幕、讲义原文不在本仓库中；`src/data/course-meta.json` 仅为公开目录事实，`src/data/course*.ts` 的解析为项目独立撰写。jixiangying、Human-Atlas_zh、ashemag 等项目名称仅用于事实署名与来源说明。
+- **赞赏码与收款标识**：`public/donation/wechat-appreciation.png` 及界面截图中的二维码是作者提供的个人微信收款标识，仅用于本项目官方站点与正式发布包接受自愿赞赏，不是可转让的通用支付凭据；Fork、二次分发或自建站点应替换为自己的收款码或关闭该功能，具体见 README 的公益支持边界与 CONTRIBUTING。
 
 ## 1. 成年男性参考模型 — BodyParts3D 4.0
 
