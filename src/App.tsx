@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
-  Activity, ArrowRight, ArrowUpRight, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock,
-  Eye, Focus, GraduationCap, Info, Layers, Lightbulb, Menu, MousePointer2, Pause, Play, RefreshCw,
+  Activity, ArrowRight, ArrowUpRight, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Download,
+  Eye, Focus, GraduationCap, Heart, Info, Layers, Lightbulb, Menu, MousePointer2, Pause, Play, RefreshCw,
   RotateCcw, RotateCw, Search, Shuffle, Target, Trophy, Video, X, XCircle,
 } from 'lucide-react';
 import AnatomyScene from './scene';
@@ -108,6 +108,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
   const [confirmResetProgress, setConfirmResetProgress] = useState(false);
   const [review, setReview] = useState<ReviewProgress>(readReviewProgress);
@@ -311,7 +312,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setSearchOpen(false); setAboutOpen(false); setDrawerOpen(false); setProgressOpen(false); setConfirmResetProgress(false);
+        setSearchOpen(false); setAboutOpen(false); setSupportOpen(false); setDrawerOpen(false); setProgressOpen(false); setConfirmResetProgress(false);
       } else if (e.key === '/' && mode === 'explore' && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         e.preventDefault();
         setSearchOpen(true); setDetailOpen(false); setDrawerOpen(false);
@@ -322,7 +323,7 @@ export default function App() {
   }, [mode]);
 
   function resetForSex(next: Sex) {
-    setDrawerOpen(false); setSearchOpen(false); setSearchQuery(''); setAboutOpen(false);
+    setDrawerOpen(false); setSearchOpen(false); setSearchQuery(''); setAboutOpen(false); setSupportOpen(false);
     setQuiz(null); setChosen(null); setDetailOpen(false); setMode('explore');
     setProgress(0); setError('');
     setState(s => ({ ...initialSceneFor(next), reset: s.reset + 1 }));
@@ -420,6 +421,15 @@ export default function App() {
     setDrawerOpen(false);
     setSearchOpen(false);
     setAboutOpen(false);
+    setSupportOpen(false);
+  }
+  function openSupportDialog() {
+    setSupportOpen(true);
+    setAboutOpen(false);
+    setProgressOpen(false);
+    setConfirmResetProgress(false);
+    setSearchOpen(false);
+    setDrawerOpen(false);
   }
   function resetLearningProgress() {
     setReview(createReviewProgress());
@@ -446,7 +456,7 @@ export default function App() {
       concept = targetAtlas.concepts.find(c => c.name.toLowerCase() === info.concept.toLowerCase());
     }
     if (!targetAtlas || !concept) { showToast(`模型中暂未找到${info.name}的整块概念`); return; }
-    setProgressOpen(false); setConfirmResetProgress(false); setAboutOpen(false);
+    setProgressOpen(false); setConfirmResetProgress(false); setAboutOpen(false); setSupportOpen(false);
     if (sex !== targetSex) { setSex(targetSex); setProgress(0); setError(''); }
     setMode('explore'); setQuiz(null); setDrawerOpen(false); setSearchOpen(false); setSearchQuery('');
     setChosen(concept); setDetailOpen(true);
@@ -614,7 +624,8 @@ export default function App() {
           </button>
         )}
         <button type="button" className="top-btn glass progress-trigger" aria-label="查看复习进度" title="复习进度" onClick={openProgressPanel}><Activity size={16} /><span>复习进度</span></button>
-        <button type="button" className="top-btn icon-only glass" aria-label="关于图谱与数据来源" title="关于图谱" onClick={() => setAboutOpen(true)}><Info size={17} /></button>
+        <button type="button" className="top-btn icon-only glass support-trigger" aria-label="公益支持 · 打开赞赏码" title="公益支持 · 赞赏码" onClick={openSupportDialog}><Heart size={17} /></button>
+        <button type="button" className="top-btn icon-only glass about-trigger" aria-label="关于图谱与数据来源" title="关于图谱" onClick={() => setAboutOpen(true)}><Info size={17} /></button>
       </nav>
 
       {drawerOpen && <button type="button" className="drawer-backdrop" aria-label="关闭面板" onClick={() => setDrawerOpen(false)} />}
@@ -1135,6 +1146,7 @@ export default function App() {
               <p>模型打包、分层思路与渲染核心参考了开源项目 <b>human-atlas</b> 与 <b>Human-Atlas_zh</b>（MIT）。本应用重做了深色界面、全量中文名词、重点结构讲解、系统归类修正，并新增识图与理论自测、错题本。临床相关内容仅作复习用途。</p>
               <p><b>网课配套解析：</b>课程目录、标题与各讲时长来自 B 站公开视频元数据（BV1S1QAY8Eqk，up 主“鼎湖影像”，霍琨老师主讲，共 59 讲，总时长约 31 小时 12 分）。本应用的 59 篇解析、451 条知识点与易混提示是依据公开分 P 主题和系统解剖学教学大纲<b>原创整理</b>的复习导读，不是对原视频的逐字转写，不代表霍琨老师或授权方的官方讲义；未下载、嵌入、上传或转载课程视频与字幕，观看请经“去 B 站看本讲”前往官方页面。课程为 B 站独家授权，版权归原作者及授权方所有。</p>
               <p className="about-note"><Info size={14} /><span><b>全量中文名称：</b>男性 2,234 个网格 / 3,432 个概念，女性 1,220 个网格 / 1,434 个唯一结构名，均已中文化。以人工精选的 308 条高频规范名词为准，其余参考 Human-Atlas_zh（MIT，含 Wikidata 中文标签）与 anatomy 社区部件名整理，统一转为简体并校订语序；女性特有结构另按 HuBMAP HRA 术语人工翻译。生僻细分结构若暂无专属考点讲解，会显示所属系统的中文概述。识图题库 108 个结构及理论题三维配图基于成年男性参考模型；在女性模式下进入自测会自动切回男性人体并提示。若某处与任课教师讲义或教材版本不一致，请以课堂要求为准。</span></p>
+              <button type="button" className="about-support-link" onClick={openSupportDialog}><span className="about-support-icon"><Heart size={16} /></span><span><b>公益支持 · 自愿赞赏</b><small>如果这份免费工具帮到了你的学习，可以扫码自愿支持项目维护；不赞赏也能完整使用全部功能。</small></span><ArrowRight size={15} /></button>
               <div className="about-links">
                 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noreferrer">BodyParts3D 数据许可 <ArrowUpRight size={13} /></a>
                 <a href="https://github.com/ashemag/human-atlas" target="_blank" rel="noreferrer">上游 human-atlas 项目 <ArrowUpRight size={13} /></a>
@@ -1142,6 +1154,37 @@ export default function App() {
                 <a href="https://github.com/jixiangying/anatomy" target="_blank" rel="noreferrer">社区部件中文名参考 <ArrowUpRight size={13} /></a>
                 <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noreferrer">BodyParts3D 论文 <ArrowUpRight size={13} /></a>
                 <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noreferrer">HuBMAP 三维参考器官库 <ArrowUpRight size={13} /></a>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {supportOpen && (
+        <div className="modal-backdrop support-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setSupportOpen(false); }}>
+          <section className="support-card glass" role="dialog" aria-modal="true" aria-labelledby="support-dialog-title">
+            <div className="support-head">
+              <div><div className="eyebrow"><Heart size={11} /> 公益支持 · 微信赞赏码</div><h2 id="support-dialog-title">自愿赞赏，支持免费学习工具</h2></div>
+              <button type="button" className="icon-btn" aria-label="关闭公益支持" onClick={() => setSupportOpen(false)}><X size={19} /></button>
+            </div>
+            <div className="support-body">
+              <div className="support-copy">
+                <div className="support-lead"><span className="support-heart"><Heart size={20} /></span><p><strong>让这座「解剖复习室」继续免费开放</strong><br />图谱、骨学卡、网课导读和自测题库由我利用业余时间整理开发，通过公网免费提供给大家。</p></div>
+                <p className="support-text">如果它确实帮到了你的学习或教学，可以自愿扫码赞赏，支持我持续维护、校对内容、更新功能，以及承担公网分发资源开销。</p>
+                <ul className="support-points">
+                  <li><Check size={14} /><span><b>赞赏完全自愿。</b>不设金额门槛，不赞赏也能完整使用图谱、题库、骨学指引和网课解析等全部功能。</span></li>
+                  <li><Check size={14} /><span><b>不收集支付信息。</b>赞赏通过微信扫码完成，本应用不接入支付接口，不记录金额、身份或支付账号，也不会改变学习进度。</span></li>
+                  <li><Check size={14} /><span><b>用于持续维护。</b>款项用于项目维护、免费内容更新与学习资源分享，让更多同学可以无门槛使用。</span></li>
+                </ul>
+                <p className="support-note"><Info size={13} /><span>这里展示的是创作者个人的微信赞赏码，属于自愿打赏支持，<b>不是公益募捐或慈善募捐</b>；不承诺特定公益支出比例，不提供捐赠票据或税前扣除凭证。请量力而行，谨防冒充本项目的其他收款码。</span></p>
+              </div>
+              <div className="support-code-col">
+                <div className="support-code-kicker">微信扫一扫 · 长按识别</div>
+                <figure className="support-qr">
+                  <img src={`${import.meta.env.BASE_URL}donation/wechat-appreciation.png`} width={516} height={516} alt="创作者微信赞赏码，微信扫一扫或长按识别，自愿赞赏" decoding="async" />
+                </figure>
+                <a className="support-save" href={`${import.meta.env.BASE_URL}donation/wechat-appreciation.png`} download="anatomy-review-lab-wechat-appreciation.png"><Download size={14} />保存赞赏码</a>
+                <p className="support-code-tip">手机微信长按图片识别；电脑端请打开微信「扫一扫」，或保存图片后识别。付款前请在微信内核对收款方信息。</p>
               </div>
             </div>
           </section>

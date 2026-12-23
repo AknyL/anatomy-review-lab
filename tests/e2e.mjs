@@ -134,7 +134,7 @@ console.log('\n[1] 桌面端 · 加载与探索图谱');
   await page.keyboard.press('Escape');
 
   // 关于弹窗
-  await page.locator('.top-btn.icon-only').click();
+  await page.locator('.about-trigger').click();
   await page.waitForSelector('.about-card');
   ok((await page.locator('.about-card').innerText()).includes('BodyParts3D'), '关于弹窗列出模型来源');
   await shot(page, '07-desktop-about.png');
@@ -761,11 +761,12 @@ console.log('\n[8] 移动端 · 骨学详情卡与复习进度面板');
 {
   const { context, page, errors } = await makePage({ width: 390, height: 844 }, true);
   await boot(page);
-  eq(await page.locator('.top-actions .top-btn').count(), 3, '移动端探索页右上显示搜索、复习进度、关于三个图标按钮');
+  eq(await page.locator('.top-actions .top-btn').count(), 4, '移动端探索页右上显示搜索、复习进度、公益支持、关于四个图标按钮');
   const topActions = await page.locator('.top-actions').boundingBox();
   const brand = await page.locator('.identity').boundingBox();
-  ok(topActions && brand && topActions.x >= brand.x + brand.width && topActions.x + topActions.width <= 390, '移动端右上三个工具按钮不与品牌区重叠且位于视口内');
+  ok(topActions && brand && topActions.x >= brand.x + brand.width && topActions.x + topActions.width <= 390, '移动端右上四个工具按钮不与品牌区重叠且位于视口内');
   ok(await page.locator('.progress-trigger').isVisible(), '移动端保留复习进度图标入口');
+  ok(await page.locator('.support-trigger').isVisible(), '移动端保留公益支持 / 赞赏码入口');
   await page.locator('.search-trigger').click();
   await page.locator('.search-box input').fill('右股骨');
   await page.waitForTimeout(300);
@@ -811,7 +812,7 @@ console.log('\n[9] 平板端 · 竖屏/横屏布局、触控抽屉、详情卡�
   const box = async (selector) => await page.locator(selector).boundingBox();
   const overlap = (a, b) => !!(a && b && a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y);
   ok(await page.locator('.menu-button').isVisible(), 'iPad Air 竖屏（820×1180）使用触控抽屉导航');
-  ok(await page.locator('.progress-trigger').isVisible(), '平板顶部显示搜索、复习进度、关于三个工具图标');
+  ok(await page.locator('.progress-trigger').isVisible() && await page.locator('.support-trigger').isVisible(), '平板顶部显示搜索、复习进度、公益支持、关于四个工具图标');
   const navP = await box('.mode-switch'), idP = await box('.identity'), actP = await box('.top-actions');
   ok(!overlap(navP, idP) && !overlap(navP, actP), '平板竖屏顶部品牌、六个模式按钮、右侧工具图标互不重叠');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '平板竖屏无横向溢出');
@@ -837,6 +838,16 @@ console.log('\n[9] 平板端 · 竖屏/横屏布局、触控抽屉、详情卡�
   eq(manifestInfo.apple, './icons/apple-touch-icon.png', '提供 iOS 主屏幕触控图标');
   ok(manifestInfo.viewport.includes('viewport-fit=cover'), 'viewport 适配刘海屏/安全区');
   ok(manifestInfo.theme.includes('#0b2322'), '浏览器状态栏主题色与界面一致');
+  // 公益支持弹窗：平板采用左文右码双栏
+  await page.locator('.support-trigger').click();
+  await page.waitForSelector('.support-card', { timeout: 5000 });
+  await page.waitForTimeout(800);
+  const supportP = await box('.support-card'), supportCopyP = await box('.support-copy'), supportCodeP = await box('.support-code-col');
+  ok(supportP && supportP.x >= 0 && supportP.y >= 0 && supportP.x + supportP.width <= 820 && supportP.y + supportP.height <= 1180, '平板竖屏公益支持弹窗完整位于视口内');
+  ok(supportCopyP && supportCodeP && supportCodeP.x > supportCopyP.x + supportCopyP.width - 1 && Math.abs(supportCopyP.y - supportCodeP.y) < 2, '平板竖屏公益支持采用左文右码双栏布局');
+  ok(await page.locator('.support-qr img').evaluate(img => img.complete && img.naturalWidth === 516 && img.naturalHeight === 516), '平板端赞赏码图片真实加载（516×516）');
+  await page.locator('.support-head .icon-btn').click();
+  await page.waitForTimeout(350);
   // 竖屏详情：底部右侧卡片，模型位于其上方
   await page.locator('.search-trigger').click();
   await page.locator('.search-box input').fill('右肱骨');
@@ -996,6 +1007,104 @@ console.log('\n[10] 骨面指引 · 胫骨/股骨编号映射、点击联动、�
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '手机端骨面指引与解析气泡不引起横向溢出');
   await shot(page, 'v16-m02-phone-guide-active.png');
   eq(errors.length, 0, '手机端骨面指引、碰撞避让与联动无页面异常');
+  await context.close();
+}
+
+// ───────────────────────── 公益支持：自愿赞赏码、免责声明与移动端适配 ─────────────────────────
+console.log('\n[11] 公益支持 · 赞赏码弹窗、关于入口、键盘/遮罩关闭、下载与手机布局');
+{
+  const { context, page, errors } = await makePage({ width: 1440, height: 900 });
+  await boot(page);
+  eq(await page.locator('.top-actions .top-btn').count(), 4, '桌面探索页顶部显示搜索、进度、公益支持、关于四个入口');
+  eq(await page.locator('.support-trigger').getAttribute('aria-label'), '公益支持 · 打开赞赏码', '顶部公益支持入口有无障碍名称');
+  const requests = [];
+  page.on('request', r => requests.push(r.url()));
+  const urlBefore = page.url();
+  await page.locator('.support-trigger').click();
+  await page.waitForSelector('.support-card', { timeout: 5000 });
+  await page.waitForTimeout(950);
+  eq(await page.locator('.support-card').getAttribute('role'), 'dialog', '公益支持以模态对话框展示');
+  eq(await page.locator('.support-card').getAttribute('aria-modal'), 'true', '公益支持弹窗声明模态属性');
+  eq(await page.locator('.support-card').getAttribute('aria-labelledby'), 'support-dialog-title', '公益支持弹窗关联标题');
+  ok((await page.locator('#support-dialog-title').innerText()).includes('自愿赞赏，支持免费学习工具'), '标题明确是自愿赞赏而非强制付费');
+  const supportText = await page.locator('.support-card').innerText();
+  ok(supportText.includes('公益支持 · 微信赞赏码') && supportText.includes('利用业余时间整理开发'), '说明公益支持性质与项目维护用途');
+  ok(supportText.includes('赞赏完全自愿') && supportText.includes('不设金额门槛') && supportText.includes('全部功能'), '明确赞赏自愿、不设门槛且不解锁收费功能');
+  ok(supportText.includes('不收集支付信息') && supportText.includes('不接入支付接口') && supportText.includes('不记录金额'), '明确赞赏不经过应用、不收集支付信息');
+  ok(supportText.includes('不是公益募捐或慈善募捐') && supportText.includes('不提供捐赠票据'), '明确个人赞赏不是公益募捐、不提供捐赠票据');
+  ok(supportText.includes('款项用于项目维护') && supportText.includes('免费内容更新'), '说明赞赏用于项目维护与免费内容更新');
+  eq(page.url(), urlBefore, '打开赞赏弹窗不跳转或劫持当前学习页面');
+  ok(requests.length === 0 || requests.every(u => new URL(u).origin === BASE_ORIGIN), '打开弹窗只读取本站静态图片，不调用第三方支付接口');
+  const qrInfo = await page.locator('.support-qr img').evaluate(img => ({ complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, src: img.getAttribute('src'), alt: img.getAttribute('alt'), w: img.getBoundingClientRect().width, h: img.getBoundingClientRect().height }));
+  ok(qrInfo.complete && qrInfo.nw === 516 && qrInfo.nh === 516 && Math.abs(qrInfo.w - qrInfo.h) < 0.5 && qrInfo.w >= 210, '桌面端嵌入真实 516×516 赞赏码并等比清晰显示');
+  eq(qrInfo.src, './donation/wechat-appreciation.png', '赞赏码使用相对静态资源路径，适配子路径部署');
+  ok(qrInfo.alt.includes('微信赞赏码') && qrInfo.alt.includes('自愿'), '赞赏码图片提供准确替代文本');
+  eq(await page.locator('.support-save').getAttribute('download'), 'anatomy-review-lab-wechat-appreciation.png', '保存按钮下载文件名明确');
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.locator('.support-save').click()]);
+  eq(download.suggestedFilename(), 'anatomy-review-lab-wechat-appreciation.png', '点击保存能下载赞赏码图片');
+  ok(fs.statSync(await download.path()).size > 100000, '下载得到的赞赏码为完整有效图片（>100 KB）');
+  await shot(page, 'v17-01-desktop-support.png');
+  await page.locator('.support-head .icon-btn').click();
+  await page.waitForTimeout(350);
+  eq(await page.locator('.support-card').count(), 0, '关闭按钮关闭公益支持弹窗');
+  eq(errors.length, 0, '桌面公益支持打开、图片加载与下载无页面异常');
+
+  // 从关于弹窗内入口打开，并验证切换来源和遮罩 / Esc 关闭
+  await page.locator('.about-trigger').click();
+  await page.waitForSelector('.about-card');
+  await page.waitForTimeout(900);
+  ok((await page.locator('.about-support-link').innerText()).includes('公益支持 · 自愿赞赏'), '关于弹窗中也提供公益支持入口');
+  await shot(page, 'v17-02-about-support-entry.png');
+  await page.locator('.about-support-link').click();
+  await page.waitForTimeout(500);
+  eq(await page.locator('.support-card').count(), 1, '关于弹窗的公益入口打开赞赏码');
+  eq(await page.locator('.about-card').count(), 0, '从关于切到公益支持时关闭原弹窗避免叠层');
+  await page.locator('.support-backdrop').click({ position: { x: 6, y: 6 } });
+  await page.waitForTimeout(350);
+  eq(await page.locator('.support-card').count(), 0, '点击遮罩可关闭公益支持弹窗');
+  await page.locator('.support-trigger').click();
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(350);
+  eq(await page.locator('.support-card').count(), 0, '按 Esc 可关闭公益支持弹窗');
+  await context.close();
+}
+{
+  const { context, page, errors } = await makePage({ width: 390, height: 844 }, true);
+  await boot(page);
+  await page.locator('.support-trigger').click();
+  await page.waitForSelector('.support-card', { timeout: 5000 });
+  await page.waitForTimeout(1100);
+  const phoneCard = await page.locator('.support-card').boundingBox();
+  ok(phoneCard && phoneCard.x >= 0 && phoneCard.y >= 0 && phoneCard.x + phoneCard.width <= 390.5 && phoneCard.y + phoneCard.height <= 844.5, '手机端公益支持弹窗完整位于视口内');
+  const phoneQr = await page.locator('.support-qr img').boundingBox();
+  const phoneLead = await page.locator('.support-lead').boundingBox();
+  ok(phoneQr && phoneQr.width >= 180 && Math.abs(phoneQr.width - phoneQr.height) < 0.6 && phoneQr.x >= 0 && phoneQr.x + phoneQr.width <= 390, '手机端赞赏码清晰可见、等比且不超出屏幕');
+  ok(phoneQr && phoneLead && phoneQr.y + phoneQr.height < phoneLead.y, '手机端优先展示赞赏码，再展示文字说明');
+  ok(phoneQr && phoneQr.y + phoneQr.height <= 844, '手机打开弹窗即可看到完整赞赏码，无需先滚动');
+  ok(await page.locator('.support-body').evaluate(el => el.scrollHeight > el.clientHeight) && await page.locator('.support-body').evaluate(el => el.scrollWidth <= el.clientWidth + 1), '手机端说明区域可纵向滚动且无横向溢出');
+  await page.locator('.support-note').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const phoneNote = await page.locator('.support-note').boundingBox();
+  ok(phoneNote && phoneNote.y >= 0 && phoneNote.y + phoneNote.height <= 844, '手机滚动后可完整查看非公益募捐与票据声明');
+  ok((await page.locator('.support-note').innerText()).includes('不是公益募捐或慈善募捐'), '手机端保留个人赞赏边界说明');
+  await page.locator('.support-body').evaluate(el => { el.scrollTop = 0; });
+  await page.waitForTimeout(250);
+  await shot(page, 'v17-03-phone-support.png');
+  await page.locator('.support-head .icon-btn').click();
+  await page.waitForTimeout(350);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.waitForTimeout(450);
+  const actions360 = await page.locator('.top-actions').boundingBox(), brand360 = await page.locator('.identity').boundingBox();
+  ok(actions360 && brand360 && actions360.x >= brand360.x + brand360.width && actions360.x + actions360.width <= 360, '360px窄屏顶部四个工具图标不与品牌重叠且不溢出');
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '360px窄屏无页面横向溢出');
+  await page.locator('.support-trigger').click();
+  await page.waitForSelector('.support-card', { timeout: 5000 });
+  await page.waitForTimeout(1100);
+  const card360 = await page.locator('.support-card').boundingBox(), qr360 = await page.locator('.support-qr img').boundingBox();
+  ok(card360 && qr360 && card360.x >= 0 && card360.y >= 0 && card360.x + card360.width <= 360.5 && card360.y + card360.height <= 800.5 && qr360.width >= 180, '360×800窄屏公益支持弹窗与赞赏码仍完整可用');
+  await shot(page, 'v17-04-phone360-support.png');
+  eq(errors.length, 0, '手机公益支持打开、滚动说明与窄屏适配无页面异常');
   await context.close();
 }
 
